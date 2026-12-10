@@ -4,7 +4,7 @@ Usage: build.py <out_dir> [image_base]
 Writes atlas-2026-ye-newsletter.html (images from image_base, default "images/")
 and preview.html (local images inlined as base64 so it opens anywhere).
 """
-import sys, os, base64, html
+import sys, os, base64, html, re
 
 OUT = sys.argv[1]
 IMG_BASE = sys.argv[2] if len(sys.argv) > 2 else "images/"
@@ -297,13 +297,10 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    # 2025 style: photo fills a thin-bordered rounded card; name and title sit below, outside it
-    w, h = 182, 220
-    photo = (f'<table role="presentation" width="{w+2}" cellpadding="0" cellspacing="0" border="0" '
-             f'style="width:{w+2}px;border:1px solid #D5DAE0;border-radius:12px;overflow:hidden;"><tr>'
-             f'<td style="padding:0;font-size:0;line-height:0;">'
-             f'{linked_img(href, src, w, h, name, style="border-radius:11px;")}</td></tr></table>')
-    return (photo
+    # Rounded corners and the thin border are baked into the photo file (images/head-*.jpg, made by
+    # bake_heads.py), so they look the same in Outlook, Gmail and Apple Mail.
+    slug = re.sub(r'[^a-z]+', '-', name.split(',')[0].lower()).strip('-')
+    return (linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK), size=17, lh=22, align="center")
             + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
@@ -311,9 +308,9 @@ def person_cell(name, title, href, src):
 def new_faces():
     rows = [row(section_title("New Faces", "at Atlas", cyan_first=True)), spacer(24),
             row(sub_head("Meet Our Newest Team Members")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in TEAM], 3, 184, gap=24, bordered=False, pad="0"))
+    rows.append(grid([person_cell(*t) for t in TEAM], 3, 182, gap=24, bordered=False, pad="0"))
     rows += [spacer(34), row(sub_head("Meet Our Newest EIRs and CEOs")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in EIRS], 3, 184, gap=24, bordered=False, pad="0"))
+    rows.append(grid([person_cell(*t) for t in EIRS], 3, 182, gap=24, bordered=False, pad="0"))
     return card(rows)
 
 def clinical():
