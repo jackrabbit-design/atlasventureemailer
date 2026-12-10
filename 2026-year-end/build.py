@@ -20,7 +20,7 @@ INNER = W - 2 * PAD  # 600
 def e(s): return html.escape(s, quote=True)
 
 # All images now live on the Atlas website (uploaded by Kristen, Dec 2026)
-SITE = "https://atlasventure.com/wp-content/uploads/2026/12/"
+SITE = "https://ecskrgnm8g8.exactdn.com/wp-content/uploads/2026/12/"  # exactdn: atlasventure.com blocks mail image proxies
 def local(name): return SITE + name
 
 def logo(key, size="300"):
@@ -159,6 +159,8 @@ ANN = [  # Portfolio Announcements (Kymera handled separately as the wide tile)
      "https://servier.com/en/newsroom/servier-completes-the-acquisition-of-day-one-biopharmaceuticals/"),
     ("kailera", "Kailera Therapeutics", "IPO raises $719M",
      "https://investors.kailera.com/news-releases/news-release-details/kailera-announces-closing-initial-public-offering-and-full"),
+    ("kymera", "Kymera Therapeutics", "KT-621 STAT6 data drives the largest primary overnight biotech financing of all time, raising &gt;$2B",
+     "https://investors.kymeratx.com/news-releases/news-release-details/kymera-therapeutics-announces-closing-upsized-175-billion-public"),
     ("obsidian", "Obsidian Therapeutics", "Nasdaq debut &amp; $350M financing (OBX)",
      "https://ir.obsidiantx.com/news-releases/news-release-details/obsidian-therapeutics-completes-closing-transaction-galera"),
     ("remix", "Remix Therapeutics", "Nasdaq debut &amp; $100M financing (RMTX)",
@@ -200,6 +202,7 @@ REG = [
 CLIN_DATA = [
     ("aavantgarde", "AAVantgarde", "https://www.aavantgarde.com/en/clinical-trials/"),
     ("caldera", "Caldera", "https://calderatx.com/#cld"),
+    ("diagonal", "Diagonal", "https://diagonaltx.com/"),
     ("ethyreal", "Ethyreal", "https://www.ethyrealbio.com/our-program/"),
     ("kailera", "Kailera", "https://www.kailera.com/clinical-trials/"),
     ("kymera", "Kymera", "https://www.kymeratx.com/science-innovation/pipeline/"),
@@ -210,7 +213,6 @@ CLIN_DATA = [
 CLIN_STARTS = [
     ("affinia", "Affinia", "https://affiniatx.com/our-science/our-pipeline/"),
     ("calixis", "Calixis", "https://calixisbio.com/science"),
-    ("diagonal", "Diagonal", "https://diagonaltx.com/"),
     ("k36", "K36", "https://www.k36tx.com/our-clinical-trials"),
     ("kinaset", "Kinaset", "https://www.kinasettherapeutics.com/pipeline"),
     ("korro", "Korro", "https://korrobio.com/pipeline/"),
@@ -269,7 +271,7 @@ def header():
     return (f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};padding:34px {PAD}px 40px {PAD}px;">'
             + linked_img("https://atlasventure.com/", local("atlas-logo-white.png"), 229, 24, "Atlas Venture")
             + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;"><tr>'
-            + f'<td style="font-family:{FONT};font-size:50px;line-height:58px;color:#FFFFFF;mso-line-height-rule:exactly;letter-spacing:-0.5px;">Onward + <span style="color:{CYAN};">Upward</span></td>'
+            + f'<td style="font-family:{FONT};font-size:50px;line-height:58px;color:#FFFFFF;mso-line-height-rule:exactly;letter-spacing:-0.5px;">Onward &amp; <span style="color:{CYAN};">Upward</span></td>'
             + f'<td valign="top" style="padding:6px 0 0 10px;">{img(local("arrow-upright.png"), 27, 27, "")}</td>'
             + '</tr></table>'
             + p("Atlas Venture&rsquo;s 2026 Year-End Newsletter", size=14, color="#FFFFFF", extra="padding-top:6px;")
@@ -288,14 +290,6 @@ def announcements():
     rows.append(grid(cells[:3], 3, tw - 18, gap=12, pad="12px 10px"))
     rows.append(spacer(12))
     rows.append(grid(cells[3:], 3, tw - 18, gap=12, pad="12px 10px"))
-    rows.append(spacer(12))
-    ktext, khref = KYMERA_ANN
-    wide = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
-            f'style="border:1px solid {LINE};border-radius:12px;"><tr>'
-            f'<td width="200" valign="middle" align="center" style="width:200px;padding:12px 6px 12px 16px;">{linked_img(khref, logo("kymera", "full"), 180, 120, "Kymera Therapeutics")}</td>'
-            f'<td valign="middle" style="padding:16px 26px 16px 10px;">{p(a(khref, ktext, INK, weight="bold"), size=17, lh=24, weight="bold")}</td>'
-            f'</tr></table>')
-    rows.append(row(wide))
     return card(rows)
 
 def person_cell(name, title, href, src):
@@ -437,7 +431,7 @@ def build():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="x-apple-disable-message-reformatting">
-<title>Onward + Upward | Atlas Venture 2026 Year-End Newsletter</title>
+<title>Onward &amp; Upward | Atlas Venture 2026 Year-End Newsletter</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
 <style>td,th,p,a,span{{font-family:Arial,Helvetica,sans-serif !important;}}</style><![endif]-->
 <style>
