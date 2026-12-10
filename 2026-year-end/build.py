@@ -297,17 +297,23 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    return (linked_img(href, src, 170, 206, name, style="border-radius:10px;")
-            + '<div style="height:10px;line-height:10px;font-size:1px;">&nbsp;</div>'
-            + p(a(href, name, INK, weight="bold"), size=14, lh=18, align="center", weight="bold")
-            + p(title, size=11, lh=15, color=GREY, align="center", extra="padding-top:3px;"))
+    # 2025 style: photo fills a thin-bordered rounded card; name and title sit below, outside it
+    w, h = 182, 220
+    photo = (f'<table role="presentation" width="{w+2}" cellpadding="0" cellspacing="0" border="0" '
+             f'style="width:{w+2}px;border:1px solid #D5DAE0;border-radius:12px;overflow:hidden;"><tr>'
+             f'<td style="padding:0;font-size:0;line-height:0;">'
+             f'{linked_img(href, src, w, h, name, style="border-radius:11px;")}</td></tr></table>')
+    return (photo
+            + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
+            + p(a(href, name, INK), size=17, lh=22, align="center")
+            + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
 
 def new_faces():
     rows = [row(section_title("New Faces", "at Atlas", cyan_first=True)), spacer(24),
             row(sub_head("Meet Our Newest Team Members")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in TEAM], 3, 170, gap=24, pad="10px 6px 14px 6px"))
+    rows.append(grid([person_cell(*t) for t in TEAM], 3, 184, gap=24, bordered=False, pad="0"))
     rows += [spacer(34), row(sub_head("Meet Our Newest EIRs and CEOs")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in EIRS], 3, 170, gap=24, pad="10px 6px 14px 6px"))
+    rows.append(grid([person_cell(*t) for t in EIRS], 3, 184, gap=24, bordered=False, pad="0"))
     return card(rows)
 
 def clinical():
