@@ -296,13 +296,11 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    # Website headshots get a coded frame (1px border + rounded corners; square in Windows Outlook).
-    # Ciaran's and Tuyen's files (head-*.jpg) already have the same frame built in, so no coded frame.
-    if "/head-" in src:
-        pic = linked_img(href, src, 182, 220, name)
-    else:
-        pic = linked_img(href, src, 180, 218, name, style="border:1px solid #D5DAE0;border-radius:12px;")
-    return (pic
+    # Every headshot is a pre-cropped 2x file with the rounded frame built in (images/head-<slug>.jpg,
+    # made by bake_heads.py), uploaded to atlasventure.com/wp-content/uploads/2026/12/.
+    # Website originals are all different shapes, so they stretched when forced into one size.
+    slug = re.sub(r'[^a-z]+', '-', name.split(',')[0].lower()).strip('-')
+    return (linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK), size=17, lh=22, align="center")
             + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
