@@ -10,9 +10,9 @@ OUT = sys.argv[1]
 IMG_BASE = sys.argv[2] if len(sys.argv) > 2 else "images/"
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
 
-CDN = "https://ecskrgnm8g8.exactdn.com/wp-content/uploads/"
+CDN = "https://atlasventure.com/wp-content/uploads/"  # site originals (exactdn serves bot checks to mail apps)
 NAVY = "#050E19"; NAVY2 = "#172537"; CYAN = "#02B5DD"; INK = "#0B1622"; GREY = "#5B6573"; LINE = "#E3E7EC"
-FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif"
+FONT = "Helvetica,Arial,sans-serif"
 W = 680          # email width
 PAD = 40         # side padding inside cards
 INNER = W - 2 * PAD  # 600
@@ -20,7 +20,7 @@ INNER = W - 2 * PAD  # 600
 def e(s): return html.escape(s, quote=True)
 
 # All images now live on the Atlas website (uploaded by Kristen, Dec 2026)
-SITE = "https://ecskrgnm8g8.exactdn.com/wp-content/uploads/2026/12/"  # exactdn: atlasventure.com blocks mail image proxies
+SITE = CDN + "2026/12/"
 def local(name): return SITE + name
 
 def logo(key, size="300"):
@@ -39,11 +39,11 @@ def logo(key, size="300"):
     p = L[key]
     ext = ".jpg" if ("web" in p and "resized" not in p) else ".png"
     if size == "full":
-        return CDN + p + ext + "?strip=all&w=600"
+        return CDN + p + ext
     return CDN + p + "-300x200" + ext
 
 def headshot(path):
-    return CDN + path + "?strip=all&resize=420%2C508"
+    return CDN + path
 
 # ---------- building blocks ----------
 def spacer(h, bg=None):
@@ -52,21 +52,24 @@ def spacer(h, bg=None):
 
 def p(text, size=14, color=INK, weight="normal", align="left", lh=None, extra=""):
     lh = lh or int(size * 1.45)
+    fw = "" if weight == "normal" else f"font-weight:{weight};"
+    ta = "" if align == "left" else f"text-align:{align};"
     return (f'<p style="margin:0;font-family:{FONT};font-size:{size}px;line-height:{lh}px;color:{color};'
-            f'font-weight:{weight};text-align:{align};mso-line-height-rule:exactly;{extra}">{text}</p>')
+            f'{fw}{ta}{extra}">{text}</p>')
 
 def a(href, text, color=INK, underline=False, weight="inherit"):
     deco = "underline" if underline else "none"
-    return f'<a href="{e(href)}" target="_blank" style="color:{color};text-decoration:{deco};font-weight:{weight};">{text}</a>'
+    fw = "" if weight == "inherit" else f"font-weight:{weight};"
+    return f'<a href="{e(href)}" style="color:{color};text-decoration:{deco};{fw}">{text}</a>'
 
 def img(src, w, h=None, alt="", style=""):
     hh = f' height="{h}"' if h else ""
     hs = f"height:{h}px;" if h else "height:auto;"
     return (f'<img src="{e(src)}" width="{w}"{hh} alt="{e(alt)}" border="0" '
-            f'style="display:block;width:{w}px;{hs}max-width:100%;border:0;outline:none;text-decoration:none;{style}">')
+            f'style="display:block;border:0;{style}">')
 
 def linked_img(href, src, w, h=None, alt="", style=""):
-    return f'<a href="{e(href)}" target="_blank" style="text-decoration:none;">{img(src, w, h, alt, style)}</a>'
+    return f'<a href="{e(href)}" style="text-decoration:none;">{img(src, w, h, alt, style)}</a>'
 
 def section_title(first, second, on_dark=False, cyan_first=False):
     c_main = "#FFFFFF" if on_dark else INK
@@ -80,7 +83,7 @@ def sub_head(text, on_dark=False, size=17):
 
 def big_stat(num, label_html, on_dark=False):
     c = "#FFFFFF" if on_dark else INK
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+    return (f'<table cellpadding="0" cellspacing="0" border="0"><tr>'
             f'<td valign="middle" style="font-family:{FONT};font-size:52px;line-height:52px;color:{CYAN};padding-right:12px;mso-line-height-rule:exactly;">{num}</td>'
             f'<td valign="middle" style="font-family:{FONT};font-size:16px;line-height:21px;color:{c};mso-line-height-rule:exactly;">{label_html}</td>'
             f'</tr></table>')
@@ -88,7 +91,7 @@ def big_stat(num, label_html, on_dark=False):
 def card(inner_rows, bg="#FFFFFF", top_radius=True):
     r = "border-radius:18px 18px 0 0;" if top_radius else ""
     return (f'<tr><td bgcolor="{bg}" style="background-color:{bg};{r}padding:44px {PAD}px 48px {PAD}px;">'
-            f'<table role="presentation" width="{INNER}" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{INNER}px;">'
+            f'<table width="{INNER}" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{INNER}px;">'
             + "".join(inner_rows) + '</table></td></tr>')
 
 def row(html_):
@@ -106,7 +109,7 @@ def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFF
                        f'style="width:{cell_w}px;background-color:{bg};{border}padding:{pad};">{c}</td>')
             if j < len(chunk) - 1:
                 tds.append(f'<td width="{gap}" style="width:{gap}px;font-size:1px;">&nbsp;</td>')
-        tbl = (f'<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">'
+        tbl = (f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">'
                f'<tr>{"".join(tds)}</tr></table>')
         out.append(row(tbl))
         if i + cols < len(cells):
@@ -116,7 +119,7 @@ def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFF
 def logo_cell(href, src, alt, w=150, h=100):
     if "calixisbio.com" in src:  # bare wordmark, not an Atlas 3:2 tile: keep its own proportions
         lw = int(w * 0.62); lh = int(lw * 32 / 114); pad = (h - lh) // 2
-        return (f'<table role="presentation" width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
+        return (f'<table width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
@@ -132,18 +135,18 @@ def logo_box(items, cols=4, w=None, bg="#FFFFFF"):
         for j, (k, n, h) in enumerate(chunk):
             bl = f"border-left:1px solid {LINE};" if j else ""
             tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
-                       f'<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
+                       f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
                        f'{logo_cell(h, logo(k), n, 132, 88)}</td></tr></table></td>')
         bt = f"border-top:1px solid {LINE};" if r else ""
-        rows.append(f'<tr><td style="{bt}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>{"".join(tds)}</tr></table></td></tr>')
-    return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{bg}" '
+        rows.append(f'<tr><td style="{bt}"><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>{"".join(tds)}</tr></table></td></tr>')
+    return row(f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{bg}" '
                f'style="background-color:{bg};border:1px solid {LINE};border-radius:14px;overflow:hidden;">{"".join(rows)}</table>')
 
 def pill(href, text, on_dark=False):
     c = "#FFFFFF" if on_dark else INK
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+    return (f'<table cellpadding="0" cellspacing="0" border="0"><tr>'
             f'<td style="border:1px solid {c};border-radius:20px;padding:9px 18px;mso-padding-alt:9px 18px;">'
-            f'<a href="{e(href)}" target="_blank" style="font-family:{FONT};font-size:12px;line-height:14px;color:{c};text-decoration:none;font-weight:bold;white-space:nowrap;">{text}&nbsp;&nbsp;&rarr;</a>'
+            f'<a href="{e(href)}" style="font-family:{FONT};font-size:12px;line-height:14px;color:{c};text-decoration:none;font-weight:bold;white-space:nowrap;">{text}&nbsp;&nbsp;&rarr;</a>'
             f'</td></tr></table>')
 
 def divider(color=LINE):
@@ -270,7 +273,7 @@ PERSP = [
 def header():
     return (f'<tr><td bgcolor="{NAVY}" style="background-color:{NAVY};padding:34px {PAD}px 40px {PAD}px;">'
             + linked_img("https://atlasventure.com/", local("atlas-logo-white.png"), 229, 24, "Atlas Venture")
-            + '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;"><tr>'
+            + '<table cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;"><tr>'
             + f'<td style="font-family:{FONT};font-size:50px;line-height:58px;color:#FFFFFF;mso-line-height-rule:exactly;letter-spacing:-0.5px;">Onward &amp; <span style="color:{CYAN};">Upward</span></td>'
             + f'<td valign="top" style="padding:6px 0 0 10px;">{img(local("arrow-upright.png"), 27, 27, "")}</td>'
             + '</tr></table>'
@@ -319,7 +322,7 @@ def clinical():
     rows.append(row(p("REGISTRATIONAL READOUTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")))
     rows.append(spacer(12))
     for i, (key, name, href, text) in enumerate(REG):
-        blk = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" '
+        blk = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" '
                f'style="background-color:#FFFFFF;border-radius:14px;"><tr>'
                f'<td width="210" valign="middle" align="center" style="width:210px;padding:14px 6px 14px 12px;">{linked_img(href, logo(key, "full"), 195, 130, name)}</td>'
                f'<td valign="middle" style="padding:20px 24px 20px 8px;">'
@@ -369,7 +372,7 @@ def medicines():
 def community():
     rows = [row(section_title("Atlas", "Community Highlights")), spacer(26)]
     # hiring
-    hiring = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+    hiring = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
               f'<td valign="middle">{sub_head(a("https://careers.atlasventure.com/jobs", "Atlas Portfolio Companies Are Hiring", INK))}'
               f'</td>'
               f'<td valign="middle" align="right" width="170" style="width:170px;">{pill("https://careers.atlasventure.com/jobs", "View Careers")}</td>'
@@ -378,20 +381,20 @@ def community():
     # promotions placeholder (TBD per Kristen)
     rows.append(row(
         f'<!-- PROMOTIONS: placeholder held per Kristen. Replace this block once announcements are confirmed. -->'
-        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+        f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
         f'<td style="border:2px dashed #F0B429;border-radius:12px;padding:22px;background-color:#FFF9EB;" bgcolor="#FFF9EB">'
         + sub_head("Atlas Team Promotions")
         + p("[Placeholder &ndash; promotions to announce are TBD. Remove this yellow box before sending.]", size=13, color="#8A5A00", extra="padding-top:6px;")
         + '</td></tr></table>'))
     rows += [spacer(22)]
     # S2S
-    s2s = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
+    s2s = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
            f'<td align="center" style="padding:30px 30px 32px 30px;">'
-           f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>{linked_img("https://www.science2startup.com/", local("S2S-Logo_Primary_FullColor_RGB.png"), 228, None, "Science2Startup")}</td></tr></table>'
+           f'<table cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>{linked_img("https://www.science2startup.com/", local("S2S-Logo_Primary_FullColor_RGB.png"), 228, None, "Science2Startup")}</td></tr></table>'
            + p("Mark your calendar for May 4, 2027", size=14, color=CYAN, weight="bold", align="center", extra="padding-top:18px;")
            + p(a("https://www.science2startup.com/", "Science2Startup registration will open in the spring", INK, weight="bold"), size=19, lh=26, weight="bold", align="center", extra="padding-top:4px;")
            + p("Email " + a("mailto:info@science2startup.com", "info@science2startup.com", INK, underline=True) + " to request an invitation", size=14, color=GREY, align="center", extra="padding-top:8px;")
-           + f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:18px;"><tr><td>{pill("https://www.science2startup.com/", "Learn More")}</td></tr></table>'
+           + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:18px;"><tr><td>{pill("https://www.science2startup.com/", "Learn More")}</td></tr></table>'
            + '</td></tr></table>')
     rows.append(row(s2s))
     return card(rows)
@@ -401,7 +404,7 @@ def perspectives():
     for i, (title, href, by, btn, btn_href) in enumerate(PERSP):
         if i: rows += [spacer(18), divider(), spacer(18)]
         rows.append(row(
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
             f'<td valign="top">{p(a(href, title, INK, weight="bold"), size=16, lh=22, weight="bold")}'
             f'{p(by, size=13, lh=18, color=GREY, extra="padding-top:4px;")}</td>'
             f'<td valign="top" align="right" width="175" style="width:175px;padding-left:16px;">{pill(btn_href or href, btn)}</td>'
@@ -410,9 +413,9 @@ def perspectives():
 
 def footer():
     return (f'<tr><td bgcolor="#FFFFFF" align="center" style="background-color:#FFFFFF;padding:10px {PAD}px 40px {PAD}px;border-top:1px solid {LINE};">'
-            f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:26px;"><tr><td>{linked_img("https://atlasventure.com/", local("atlas-mark.png"), 49, 46, "Atlas Venture")}</td></tr></table>'
+            f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:26px;"><tr><td>{linked_img("https://atlasventure.com/", local("atlas-mark.png"), 49, 46, "Atlas Venture")}</td></tr></table>'
             + p(a("https://atlasventure.com/", "WWW.ATLASVENTURE.COM", INK, weight="bold"), size=12, align="center", weight="bold", extra="letter-spacing:2px;padding-top:14px;")
-            + f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:12px;"><tr><td>{linked_img("https://www.linkedin.com/company/atlas-venture/", local("linkedin.png"), 27, 27, "LinkedIn")}</td></tr></table>'
+            + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:12px;"><tr><td>{linked_img("https://www.linkedin.com/company/atlas-venture/", local("linkedin.png"), 27, 27, "LinkedIn")}</td></tr></table>'
             + '</td></tr>')
 
 def build():
@@ -433,7 +436,7 @@ def build():
 <meta name="x-apple-disable-message-reformatting">
 <title>Onward &amp; Upward | Atlas Venture 2026 Year-End Newsletter</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
-<style>td,th,p,a,span{{font-family:Arial,Helvetica,sans-serif !important;}}</style><![endif]-->
+<style>td,th,p,a,span{{font-family:Arial,Helvetica,sans-serif !important;mso-line-height-rule:exactly;}}</style><![endif]-->
 <style>
   body{{margin:0;padding:0;}} table{{border-collapse:separate;border-spacing:0;mso-table-lspace:0pt;mso-table-rspace:0pt;}}
   img{{-ms-interpolation-mode:bicubic;}} a{{text-decoration:none;}}
@@ -441,10 +444,10 @@ def build():
 </head>
 <body style="margin:0;padding:0;background-color:{NAVY};" bgcolor="{NAVY}">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Atlas Venture&rsquo;s 2026 year in review: portfolio announcements, new faces, clinical updates and four new medicines.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{NAVY}" style="background-color:{NAVY};">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{NAVY}" style="background-color:{NAVY};">
 <tr><td align="center" style="padding:0;">
-<!--[if mso]><table role="presentation" width="{W}" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-<table role="presentation" width="{W}" cellpadding="0" cellspacing="0" border="0" style="width:{W}px;max-width:{W}px;">
+<!--[if mso]><table width="{W}" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table width="{W}" cellpadding="0" cellspacing="0" border="0" style="width:{W}px;max-width:{W}px;">
 {body}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
@@ -456,7 +459,8 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     src = build()
     with open(os.path.join(OUT, "atlas-2026-ye-newsletter.html"), "w") as f:
-        f.write(src.replace("@@LOCAL@@", IMG_BASE))
+        out = re.sub(r">\s*\n\s*<", "><", src.replace("@@LOCAL@@", IMG_BASE))
+        f.write(out)
     def b64(m):
         name = m
         ext = "jpeg" if name.endswith(".jpg") else "png"
