@@ -63,8 +63,8 @@ def img(src, w, h=None, alt="", style=""):
     return (f'<img src="{e(src)}" width="{w}"{hh} alt="{e(alt)}" border="0" '
             f'style="display:block;width:{w}px;{hs}max-width:100%;border:0;outline:none;text-decoration:none;{style}">')
 
-def linked_img(href, src, w, h=None, alt=""):
-    return f'<a href="{e(href)}" target="_blank" style="text-decoration:none;">{img(src, w, h, alt)}</a>'
+def linked_img(href, src, w, h=None, alt="", style=""):
+    return f'<a href="{e(href)}" target="_blank" style="text-decoration:none;">{img(src, w, h, alt, style)}</a>'
 
 def section_title(first, second, on_dark=False, cyan_first=False):
     c_main = "#FFFFFF" if on_dark else INK
@@ -117,6 +117,25 @@ def logo_cell(href, src, alt, w=150, h=100):
         return (f'<table role="presentation" width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
+
+def logo_box(items, cols=4, w=None, bg="#FFFFFF"):
+    """Logos in one rounded white box split by thin lines (the 2025 Figma grid).
+    A short last row spreads its logos across the full width, like the template."""
+    w = w or INNER
+    rows = []
+    for r, i in enumerate(range(0, len(items), cols)):
+        chunk = items[i:i + cols]
+        cw = w // len(chunk)
+        tds = []
+        for j, (k, n, h) in enumerate(chunk):
+            bl = f"border-left:1px solid {LINE};" if j else ""
+            tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
+                       f'<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
+                       f'{logo_cell(h, logo(k), n, 132, 88)}</td></tr></table></td>')
+        bt = f"border-top:1px solid {LINE};" if r else ""
+        rows.append(f'<tr><td style="{bt}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>{"".join(tds)}</tr></table></td></tr>')
+    return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{bg}" '
+               f'style="background-color:{bg};border:1px solid {LINE};border-radius:14px;overflow:hidden;">{"".join(rows)}</table>')
 
 def pill(href, text, on_dark=False):
     c = "#FFFFFF" if on_dark else INK
@@ -278,7 +297,7 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    return (linked_img(href, src, 170, 206, name)
+    return (linked_img(href, src, 170, 206, name, style="border-radius:10px;")
             + '<div style="height:10px;line-height:10px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK, weight="bold"), size=14, lh=18, align="center", weight="bold")
             + p(title, size=11, lh=15, color=GREY, align="center", extra="padding-top:3px;"))
@@ -299,7 +318,7 @@ def clinical():
     rows.append(spacer(12))
     for i, (key, name, href, text) in enumerate(REG):
         blk = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" '
-               f'style="background-color:#FFFFFF;border-radius:14px;border-left:6px solid {CYAN};"><tr>'
+               f'style="background-color:#FFFFFF;border-radius:14px;"><tr>'
                f'<td width="210" valign="middle" align="center" style="width:210px;padding:14px 6px 14px 12px;">{linked_img(href, logo(key, "full"), 195, 130, name)}</td>'
                f'<td valign="middle" style="padding:20px 24px 20px 8px;">'
                + p(a(href, name, INK, weight="bold"), size=19, lh=24, weight="bold")
@@ -309,9 +328,7 @@ def clinical():
         rows.append(spacer(14))
     rows.append(spacer(16))
     def white_logo_grid(items, cols=4):
-        cw = 130
-        cells = [logo_cell(h, logo(k), n, 130, 87) for k, n, h in items]
-        return grid(cells, cols, cw, gap=10, pad="6px 4px")
+        return logo_box(items, cols)
     rows += [row(p("CLINICAL DATA", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
              white_logo_grid(CLIN_DATA), spacer(30),
              row(p("CLINICAL STUDY STARTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
@@ -320,7 +337,7 @@ def clinical():
 
 def financings():
     def lg(items):
-        return grid([logo_cell(h, logo(k), n, 130, 87) for k, n, h in items], 4, 130, gap=10, pad="6px 4px")
+        return logo_box(items, 4)
     rows = [row(section_title("Financings", "&amp; BD", cyan_first=True)), spacer(8),
             row(p("Powering therapeutic programs with new capital and strategic collaborations", size=15, color=GREY)), spacer(28),
             row(big_stat("8", "Public companies raised<br><b>&gt;$4.4B new capital</b>")), spacer(16), lg(PUBLIC), spacer(34),
@@ -416,7 +433,7 @@ def build():
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
 <style>td,th,p,a,span{{font-family:Arial,Helvetica,sans-serif !important;}}</style><![endif]-->
 <style>
-  body{{margin:0;padding:0;}} table{{border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;}}
+  body{{margin:0;padding:0;}} table{{border-collapse:separate;border-spacing:0;mso-table-lspace:0pt;mso-table-rspace:0pt;}}
   img{{-ms-interpolation-mode:bicubic;}} a{{text-decoration:none;}}
 </style>
 </head>
