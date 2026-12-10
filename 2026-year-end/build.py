@@ -19,7 +19,9 @@ INNER = W - 2 * PAD  # 600
 
 def e(s): return html.escape(s, quote=True)
 
-def local(name): return "@@LOCAL@@" + name
+# All images now live on the Atlas website (uploaded by Kristen, Dec 2026)
+SITE = "https://atlasventure.com/wp-content/uploads/2026/12/"
+def local(name): return SITE + name
 
 def logo(key, size="300"):
     L = {
@@ -177,9 +179,9 @@ EIRS = [
     ("Diana Brainard, MD", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/diana-brainard-md/", headshot("2026/05/Diana-Brainard-Headshot-web.jpg")),
     ("Caroline Breitbach, PhD", "EIR", "https://atlasventure.com/team/caroline-breitbach-phd/", headshot("2026/06/CB-Headshot-2023-web2.jpg")),
     ("Owen Hughes", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/owen-hughes/", headshot("2023/10/Atlas-Team-ProfilePic-Partners-Advisors-EIRsOH.jpg")),
-    ("Ciaran Lawlor", "CEO, Stealth NewCo", "https://www.linkedin.com/in/ciaran-lawlor-919546b/", local("ciaran-lawlor.jpg")),
+    ("Ciaran Lawlor", "CEO, Stealth NewCo", "https://www.linkedin.com/in/ciaran-lawlor-919546b/", local("head-ciaran-lawlor.jpg")),
     ("Brenton Mar, MD, PhD", "EIR &amp; CMO, Stealth NewCo", "https://atlasventure.com/team/brenton-mar-md-phd/", headshot("2026/10/230503_BrentonMar_HiRes-web.jpg")),
-    ("Tuyen Ong", "CEO, Judo Bio", "https://www.linkedin.com/in/tuyen-ong-6b5642b/", local("tuyen-ong.jpg")),
+    ("Tuyen Ong", "CEO, Judo Bio", "https://www.linkedin.com/in/tuyen-ong-6b5642b/", local("head-tuyen-ong.jpg")),
     ("Scott Ribich, PhD", "EIR &amp; CSO, Stealth NewCo", "https://atlasventure.com/team/scott-ribich-phd/", headshot("2026/03/Scott-Ribich-Headshot-2-wht.jpg")),
     ("Wenlin Shao, PhD", "EIR &amp; CDO, Stealth NewCo", "https://atlasventure.com/team/wenlin-shao-phd/", headshot("2026/10/Wenlin-Shao-Headshot-Web.jpg")),
     ("Vipin Suri, PhD, MBA", "EIR", "https://atlasventure.com/team/vipin-suri-phd-mba/", headshot("2026/11/VSuri_pic_wbg.jpg")),
@@ -297,11 +299,13 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    # Photos load straight from atlasventure.com's image CDN (Ciaran and Tuyen: client-hosted files).
-    # Same light frame on every photo: 1px border + rounded corners on the <img> itself.
-    # Apple Mail, Outlook for Mac, Gmail and iOS show the rounding; Outlook for Windows shows square corners.
-    return (linked_img(href, src, 180, 218, name,
-                       style="border:1px solid #D5DAE0;border-radius:12px;")
+    # Website headshots get a coded frame (1px border + rounded corners; square in Windows Outlook).
+    # Ciaran's and Tuyen's files (head-*.jpg) already have the same frame built in, so no coded frame.
+    if "/head-" in src:
+        pic = linked_img(href, src, 182, 220, name)
+    else:
+        pic = linked_img(href, src, 180, 218, name, style="border:1px solid #D5DAE0;border-radius:12px;")
+    return (pic
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK), size=17, lh=22, align="center")
             + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
@@ -389,7 +393,7 @@ def community():
     # S2S
     s2s = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
            f'<td align="center" style="padding:30px 30px 32px 30px;">'
-           f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>{linked_img("https://www.science2startup.com/", local("s2s-logo.png"), 228, 57, "Science2Startup")}</td></tr></table>'
+           f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>{linked_img("https://www.science2startup.com/", local("S2S-Logo_Primary_FullColor_RGB.png"), 228, None, "Science2Startup")}</td></tr></table>'
            + p("Mark your calendar for May 4, 2027", size=14, color=CYAN, weight="bold", align="center", extra="padding-top:18px;")
            + p(a("https://www.science2startup.com/", "Science2Startup registration will open in the spring", INK, weight="bold"), size=19, lh=26, weight="bold", align="center", extra="padding-top:4px;")
            + p("Email " + a("mailto:info@science2startup.com", "info@science2startup.com", INK, underline=True) + " to request an invitation", size=14, color=GREY, align="center", extra="padding-top:8px;")
