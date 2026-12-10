@@ -297,10 +297,11 @@ def announcements():
     return card(rows)
 
 def person_cell(name, title, href, src):
-    # Rounded corners and the thin border are baked into the photo file (images/head-*.jpg, made by
-    # bake_heads.py), so they look the same in Outlook, Gmail and Apple Mail.
-    slug = re.sub(r'[^a-z]+', '-', name.split(',')[0].lower()).strip('-')
-    return (linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)
+    # Photos load straight from atlasventure.com's image CDN (Ciaran and Tuyen: client-hosted files).
+    # Same light frame on every photo: 1px border + rounded corners on the <img> itself.
+    # Apple Mail, Outlook for Mac, Gmail and iOS show the rounding; Outlook for Windows shows square corners.
+    return (linked_img(href, src, 180, 218, name,
+                       style="border:1px solid #D5DAE0;border-radius:12px;")
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK), size=17, lh=22, align="center")
             + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
@@ -315,7 +316,7 @@ def new_faces():
 
 def clinical():
     rows = [row(section_title("Clinical", "Updates", on_dark=True)), spacer(22),
-            row(big_stat("20", "Companies with clinical data readouts<br>and study initiations", on_dark=True)), spacer(28)]
+            row(big_stat("21", "Companies with clinical data readouts<br>and study initiations", on_dark=True)), spacer(28)]
     # Registrational readouts: most prominent
     rows.append(row(p("REGISTRATIONAL READOUTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")))
     rows.append(spacer(12))
