@@ -175,7 +175,7 @@ KYMERA_ANN = ("Kymera&rsquo;s KT-621 STAT6 data drives the largest primary overn
               "https://investors.kymeratx.com/news-releases/news-release-details/kymera-therapeutics-announces-closing-upsized-175-billion-public")
 
 TEAM = [
-    ("Stella Paffenholz, PhD", "Senior Associate", "https://atlasventure.com/team/stella-paffenholz-phd/",
+    ("Stella Paffenholz, PhD", "Principal<br>Promoted January 2027", "https://atlasventure.com/team/stella-paffenholz-phd/",
      headshot("2026/02/260203_Atlas_StellaPaffenholz_B2500-.jpg")),
     ("Nick Hoppe, PhD", "Associate", "https://atlasventure.com/team/nicholas-hoppe-phd/",
      headshot("2026/11/261008_Atlas_NickHoppe_B2500-4886.jpg")),
@@ -376,15 +376,6 @@ def community():
               f'<td valign="middle" align="right" width="170" style="width:170px;">{pill("https://careers.atlasventure.com/jobs", "View Careers")}</td>'
               f'</tr></table>')
     rows += [row(hiring), spacer(22), divider(), spacer(22)]
-    # promotions placeholder (TBD per Kristen)
-    rows.append(row(
-        f'<!-- PROMOTIONS: placeholder held per Kristen. Replace this block once announcements are confirmed. -->'
-        f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        f'<td style="border:2px dashed #F0B429;border-radius:12px;padding:22px;background-color:#FFF9EB;" bgcolor="#FFF9EB">'
-        + sub_head("Atlas Team Promotions")
-        + p("[Placeholder &ndash; promotions to announce are TBD. Remove this yellow box before sending.]", size=13, color="#8A5A00", extra="padding-top:6px;")
-        + '</td></tr></table>'))
-    rows += [spacer(22)]
     # S2S
     s2s = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
            f'<td align="center" style="padding:30px 30px 32px 30px;">'
