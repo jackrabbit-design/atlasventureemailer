@@ -22,6 +22,9 @@ def e(s): return html.escape(s, quote=True)
 # All images now live on the Atlas website (uploaded by Kristen, Dec 2026)
 SITE = CDN + "2026/12/"
 def local(name): return SITE + name
+# Files not yet uploaded to atlasventure.com: served from the Jackrabbit GitHub repo until Kristen uploads them.
+GH = "https://raw.githubusercontent.com/jackrabbit-design/atlasventureemailer/main/2026-year-end/images/"
+def temp(name): return GH + name
 
 def logo(key, size="300"):
     L = {
@@ -32,10 +35,12 @@ def logo(key, size="300"):
         "affinia": "2023/08/AffiniaTM", "diagonal": "2024/04/Untitled-design-11-1", "k36": "2023/08/K36",
         "kinaset": "2023/08/Kinaset", "korro": "2023/08/Korro", "trace": "2024/11/trace_logo_primary_rgb_darkblue_web",
         "triana": "2023/08/TRIANA_ID_BIO", "triveni": "2023/10/Triveni-Bio-1", "vima": "2025/05/Vima-logo-web",
-        "matchpoint": "2023/08/Matchpoint", "antares": "2025/06/Antares-logo-web",
+        "matchpoint": "2023/08/Matchpoint", "ursa": None, "antares": "2025/06/Antares-logo-web",
     }
     if key == "calixis":
         return "https://calixisbio.com/assets/img/logo-main.png"
+    if key == "ursa":  # URSA (pending): Kristen to upload; swap to SITE once live
+        return temp("ursa-medicines-logo.png")
     p = L[key]
     ext = ".jpg" if ("web" in p and "resized" not in p) else ".png"
     if size == "full":
@@ -97,7 +102,7 @@ def card(inner_rows, bg="#FFFFFF", top_radius=True):
 def row(html_):
     return f'<tr><td>{html_}</td></tr>'
 
-def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFFFF", pad="14px 10px"):
+def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFFFF", pad="14px 10px", vgap=None):
     """cells: list of html strings. Builds rows of `cols` equal cells; last short row centred."""
     out = []
     for i in range(0, len(cells), cols):
@@ -113,7 +118,7 @@ def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFF
                f'<tr>{"".join(tds)}</tr></table>')
         out.append(row(tbl))
         if i + cols < len(cells):
-            out.append(spacer(gap))
+            out.append(spacer(vgap or gap))
     return "".join(out)
 
 def logo_cell(href, src, alt, w=150, h=100):
@@ -123,24 +128,27 @@ def logo_cell(href, src, alt, w=150, h=100):
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
-def logo_box(items, cols=4, w=None, bg="#FFFFFF"):
-    """Logos in one rounded white box split by thin lines (the 2025 Figma grid).
-    A short last row spreads its logos across the full width, like the template."""
+def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True):
+    """Logos in one rounded white box. lines=True: split by thin lines and a short last row spreads
+    across the full width (2025 Figma grid). lines=False: no lines, short last row centred."""
     w = w or INNER
     rows = []
     for r, i in enumerate(range(0, len(items), cols)):
         chunk = items[i:i + cols]
-        cw = w // len(chunk)
+        cw = (w // len(chunk)) if lines else ((w - 2) // cols)
         tds = []
         for j, (k, n, h) in enumerate(chunk):
-            bl = f"border-left:1px solid {LINE};" if j else ""
+            bl = f"border-left:1px solid {LINE};" if (j and lines) else ""
             tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
                        f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
                        f'{logo_cell(h, logo(k), n, 132, 88)}</td></tr></table></td>')
-        bt = f"border-top:1px solid {LINE};" if r else ""
-        rows.append(f'<tr><td style="{bt}"><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>{"".join(tds)}</tr></table></td></tr>')
+        bt = f"border-top:1px solid {LINE};" if (r and lines) else ""
+        inner_w = "100%" if lines else str(cw * len(chunk))
+        rows.append(f'<tr><td align="center" style="{bt}"><table width="{inner_w}" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>{"".join(tds)}</tr></table></td></tr>')
+    pad = "" if lines else "padding:8px 0;"
     return row(f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{bg}" '
-               f'style="background-color:{bg};border:1px solid {LINE};border-radius:14px;overflow:hidden;">{"".join(rows)}</table>')
+               f'style="background-color:{bg};border:1px solid {LINE};border-radius:14px;overflow:hidden;"><tr><td style="{pad}">'
+               f'<table width="100%" cellpadding="0" cellspacing="0" border="0">{"".join(rows)}</table></td></tr></table>')
 
 def pill(href, text, on_dark=False):
     c = "#FFFFFF" if on_dark else INK
@@ -160,10 +168,8 @@ def gap_band(h=28):
 ANN = [  # Portfolio Announcements (Kymera handled separately as the wide tile)
     ("dayone", "Day One Biopharmaceuticals", "Acquired by Servier for $2.5B",
      "https://servier.com/en/newsroom/servier-completes-the-acquisition-of-day-one-biopharmaceuticals/"),
-    ("kailera", "Kailera Therapeutics", "IPO raises $719M",
+    ("kailera", "Kailera Therapeutics", "IPO raises $719M (KLRA)",
      "https://investors.kailera.com/news-releases/news-release-details/kailera-announces-closing-initial-public-offering-and-full"),
-    ("kymera", "Kymera Therapeutics", "KT-621 STAT6 data drives the largest primary overnight biotech financing of all time, raising &gt;$2B",
-     "https://investors.kymeratx.com/news-releases/news-release-details/kymera-therapeutics-announces-closing-upsized-175-billion-public"),
     ("obsidian", "Obsidian Therapeutics", "Nasdaq debut &amp; $350M financing (OBX)",
      "https://ir.obsidiantx.com/news-releases/news-release-details/obsidian-therapeutics-completes-closing-transaction-galera"),
     ("remix", "Remix Therapeutics", "Nasdaq debut &amp; $100M financing (RMTX)",
@@ -177,7 +183,7 @@ KYMERA_ANN = ("Kymera&rsquo;s KT-621 STAT6 data drives the largest primary overn
 TEAM = [
     ("Stella Paffenholz, PhD", "Principal<br>Promoted January 2027", "https://atlasventure.com/team/stella-paffenholz-phd/",
      headshot("2026/02/260203_Atlas_StellaPaffenholz_B2500-.jpg")),
-    ("Nick Hoppe, PhD", "Associate", "https://atlasventure.com/team/nicholas-hoppe-phd/",
+    ("Nicholas Hoppe, PhD", "Associate<br>Joined November 2026", "https://atlasventure.com/team/nicholas-hoppe-phd/",
      headshot("2026/11/261008_Atlas_NickHoppe_B2500-4886.jpg")),
 ]
 EIRS = [
@@ -198,9 +204,9 @@ EIRS = [
 
 REG = [
     ("disc", "Disc Medicine", "https://www.discmedicine.com/pipeline",
-     "Positive Phase&nbsp;3 results in APOLLO trial of bitopertin, and multiple additional clinical stage programs advancing"),
+     "Positive pivotal results for bitopertin in EPP and new Phase&nbsp;2 data in polycythemia vera and myelofibrosis-associated anemia underscore clinical progress across a broad hematology&nbsp;pipeline"),
     ("dyne", "Dyne Therapeutics", "https://www.dyne-tx.com/pipeline/",
-     "z-rostudirsen for DMD has a PDUFA date of Jan&nbsp;21, 2027, and registrational cohort for z-basivarsen for DM1 is fully enrolled; confirmatory Phase&nbsp;3 trials for both are ongoing in addition to a Phase&nbsp;1 program for FSHD"),
+     "Advancing toward a potential DMD approval, with DM1 in registrational studies and an FSHD program expanding its reach across genetic muscle diseases"),
 ]
 CLIN_DATA = [
     ("aavantgarde", "AAVantgarde", "https://www.aavantgarde.com/en/clinical-trials/"),
@@ -237,6 +243,7 @@ PRIVATE = [
     ("diagonal", "Diagonal", "https://diagonaltx.com/"), ("ethyreal", "Ethyreal", "https://www.ethyrealbio.com/"),
     ("kinaset", "Kinaset", "https://www.kinasettherapeutics.com/"), ("matchpoint", "Matchpoint", "https://matchpointtx.com/"),
     ("triveni", "Triveni", "https://triveni.bio/"),
+    ("ursa", "Ursa Medicines", "https://atlasventure.com/"),  # URSA (pending Jan 7 stealth exit): delete this line to remove. Link is a placeholder.
 ]
 BD = [
     ("antares", "Antares", "Novartis", "New collaboration",
@@ -249,14 +256,14 @@ MEDS = [
      "Ekitna for the treatment of advanced gastrointestinal stromal tumors"),
     ("tudriqev.png", "Tudriqev", "Replimune&rsquo;s", "https://ir.replimune.com/news-releases/news-release-details/replimune-announces-fda-accelerated-approval-tudriqevtm",
      "Tudriqev for the treatment of advanced cutaneous melanoma"),
-    ("utebzi.png", "Utebzi", "Spero&rsquo;s", "https://www.gsk.com/en-gb/media/press-releases/utebzi-tebipenem-pivoxil-approved-in-the-us-for-adults-with-complicated-urinary-tract-infections-cutis/",
-     "Utebzi for the treatment of complicated UTIs, in partnership with GSK"),
+    ("utebzi-v2.png", "Utebzi", "Spero&rsquo;s", "https://www.gsk.com/en-gb/media/press-releases/utebzi-tebipenem-pivoxil-approved-in-the-us-for-adults-with-complicated-urinary-tract-infections-cutis/",
+     "Utebzi for the treatment of complicated UTIs, developed in partnership with GSK"),
     ("livsayis.png", "Livsayis", "Alnylam&rsquo;s", "https://investors.alnylam.com/press-release?id=10d98b15-1f66-4478-a56b-acc5dfc93feb",
      "Livsayis for the treatment of generalized myasthenia gravis, in partnership with Regeneron"),
 ]
 PERSP = [
     ("2026 Year in Review", "https://lifescivc.com/2026/11/atlas-venture-2026-year-in-review/",
-     "Our annual presentation on the year in biotech presented by Bruce Booth", "Watch Recording", "https://www.youtube.com/watch?v=FeH5wKjTIVo"),
+     "Our annual presentation on the year in biotech<br>Presented by Bruce Booth", "Watch Recording", "https://www.youtube.com/watch?v=FeH5wKjTIVo"),
     ("2026 Predictions Recap &ndash; What a Time to Be Alive", "https://lifescivc.com/2026/12/2026-predictions-recap-what-a-time-to-be-alive/",
      "From the Trenches post by Aimee Raleigh, Principal, Atlas Venture", "Read Post", None),
     ("The Fruits of AI Drug Abundance: Indigestion in the Near Term", "https://lifescivc.com/2026/10/the-fruits-of-ai-drug-abundance-indigestion-in-the-near-term/",
@@ -281,36 +288,52 @@ def header():
             + '</td></tr>')
 
 def announcements():
-    tw = 188  # tile width for the 3-up row
-    cells = []
-    for key, name, text, href in ANN:
-        cells.append(
-            linked_img(href, logo(key, "full"), 168, 112, name)
-            + f'<div style="height:6px;line-height:6px;font-size:1px;">&nbsp;</div>'
-            + p(a(href, text, INK, weight="bold"), size=14, lh=19, align="center", weight="bold")
-            + f'<div style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>')
-    rows = [row(section_title("Portfolio", "Announcements")), spacer(26)]
-    rows.append(grid(cells[:3], 3, tw - 18, gap=12, pad="12px 10px"))
+    # 2-3-1: Day One + Kailera, then Obsidian / Remix / Caldera, then Kymera full width
+    def tile(key, name, text, href):
+        return (linked_img(href, logo(key, "full"), 168, 112, name)
+                + f'<div style="height:6px;line-height:6px;font-size:1px;">&nbsp;</div>'
+                + p(a(href, text, INK, weight="bold"), size=14, lh=19, align="center", weight="bold")
+                + f'<div style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>')
+    cells = [tile(*t) for t in ANN]
+    rows = [row(section_title("Portfolio", "Highlights")), spacer(26)]
+    rows.append(grid(cells[:2], 2, 272, gap=12, pad="12px 10px"))
     rows.append(spacer(12))
-    rows.append(grid(cells[3:], 3, tw - 18, gap=12, pad="12px 10px"))
+    rows.append(grid(cells[2:], 3, 170, gap=12, pad="12px 10px"))
+    rows.append(spacer(12))
+    ktext, khref = KYMERA_ANN
+    wide = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" '
+            f'style="border:1px solid {LINE};border-radius:12px;"><tr>'
+            f'<td width="200" valign="middle" align="center" style="width:200px;padding:12px 6px 12px 16px;">{linked_img(khref, logo("kymera", "full"), 168, 112, "Kymera Therapeutics")}</td>'
+            f'<td valign="middle" style="padding:16px 26px 16px 10px;">{p(a(khref, ktext, INK, weight="bold"), size=16, lh=23, weight="bold")}</td>'
+            f'</tr></table>')
+    rows.append(row(wide))
     return card(rows)
 
-def person_cell(name, title, href, src):
-    # Every headshot is a pre-cropped 2x file with the rounded frame built in (images/head-<slug>.jpg,
-    # made by bake_heads.py), uploaded to atlasventure.com/wp-content/uploads/2026/12/.
-    # Website originals are all different shapes, so they stretched when forced into one size.
-    slug = re.sub(r'[^a-z]+', '-', name.split(',')[0].lower()).strip('-')
-    return (linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)
+HEAD_SLUG = {"Nicholas Hoppe": "nick-hoppe"}  # file names on atlasventure.com
+
+def person_cell(name, title, href, src, w=192):
+    # Headshots are pre-cropped 2x files with the rounded frame built in (head-<slug>.jpg on atlasventure.com).
+    # Names and titles never wrap: cells are sized so each fits on one line.
+    base = name.split(',')[0]
+    slug = HEAD_SLUG.get(base) or re.sub(r'[^a-z]+', '-', base.lower()).strip('-')
+    pic = (f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
+           f'{linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)}</td></tr></table>')
+    return (pic
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
-            + p(a(href, name, INK), size=17, lh=22, align="center")
-            + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;"))
+            + p(a(href, name, INK), size=16, lh=21, align="center", extra="white-space:nowrap;")
+            + p(title, size=12, lh=16, color=GREY, align="center", extra="padding-top:2px;white-space:nowrap;"))
 
 def new_faces():
     rows = [row(section_title("New Faces", "at Atlas", cyan_first=True)), spacer(24),
             row(sub_head("Meet Our Newest Team Members")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in TEAM], 3, 182, gap=24, bordered=False, pad="0"))
+    rows.append(grid([person_cell(*t) for t in TEAM], 2, 192, gap=24, bordered=False, pad="0"))
     rows += [spacer(34), row(sub_head("Meet Our Newest EIRs and CEOs")), spacer(16)]
-    rows.append(grid([person_cell(*t) for t in EIRS], 3, 182, gap=24, bordered=False, pad="0"))
+    # 3 rows of three, then the last four in pairs with wider cells so long names/titles stay on one line
+    rows.append(grid([person_cell(*t) for t in EIRS[:9]], 3, 192, gap=12, bordered=False, pad="0", vgap=24))
+    rows.append(spacer(24))
+    rows.append(grid([person_cell(*t) for t in EIRS[9:11]], 2, 260, gap=24, bordered=False, pad="0"))
+    rows.append(spacer(24))
+    rows.append(grid([person_cell(*t) for t in EIRS[11:]], 2, 260, gap=24, bordered=False, pad="0"))
     return card(rows)
 
 def clinical():
@@ -323,15 +346,14 @@ def clinical():
         blk = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" '
                f'style="background-color:#FFFFFF;border-radius:14px;"><tr>'
                f'<td width="210" valign="middle" align="center" style="width:210px;padding:14px 6px 14px 12px;">{linked_img(href, logo(key, "full"), 195, 130, name)}</td>'
-               f'<td valign="middle" style="padding:20px 24px 20px 8px;">'
-               + p(a(href, name, INK, weight="bold"), size=19, lh=24, weight="bold")
-               + p(text, size=15, lh=22, color=INK, extra="padding-top:6px;")
+               f'<td valign="middle" align="center" style="padding:20px 28px 20px 8px;">'
+               + p(text, size=15, lh=22, color=INK, align="center")
                + '</td></tr></table>')
         rows.append(row(blk))
         rows.append(spacer(14))
     rows.append(spacer(16))
-    def white_logo_grid(items, cols=4):
-        return logo_box(items, cols)
+    def white_logo_grid(items, cols=3):
+        return logo_box(items, cols, lines=False)
     rows += [row(p("CLINICAL DATA", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
              white_logo_grid(CLIN_DATA), spacer(30),
              row(p("CLINICAL STUDY STARTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
@@ -361,7 +383,7 @@ def medicines():
             spacer(22)]
     cells = []
     for f, drug, co, href, text in MEDS:
-        cells.append(linked_img(href, local(f), 252, 108, drug)
+        cells.append(linked_img(href, temp(f) if f == "utebzi-v2.png" else local(f), 252, 108, drug)
                      + f'<div style="height:10px;line-height:10px;font-size:1px;">&nbsp;</div>'
                      + p(a(href, co, CYAN, weight="bold") + " " + text, size=14, lh=20, align="center", extra="padding:0 6px 8px 6px;"))
     rows.append(grid(cells, 2, 268, gap=16, pad="16px 8px 12px 8px"))
@@ -370,12 +392,13 @@ def medicines():
 def community():
     rows = [row(section_title("Atlas", "Community Highlights")), spacer(26)]
     # hiring
-    hiring = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-              f'<td valign="middle">{sub_head(a("https://careers.atlasventure.com/jobs", "Atlas Portfolio Companies Are Hiring", INK))}'
-              f'</td>'
-              f'<td valign="middle" align="right" width="170" style="width:170px;">{pill("https://careers.atlasventure.com/jobs", "View Careers")}</td>'
+    hiring = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#E8F7FC" '
+              f'style="background-color:#E8F7FC;border-left:4px solid {CYAN};border-radius:12px;"><tr>'
+              f'<td width="32" valign="middle" style="width:32px;padding:18px 0 18px 20px;">{linked_img("https://careers.atlasventure.com/jobs", temp("icon-briefcase.png"), 32, 32, "")}</td>'
+              f'<td valign="middle" style="padding:18px 10px 18px 14px;">{sub_head(a("https://careers.atlasventure.com/jobs", "Atlas Portfolio Companies Are Hiring", INK), size=16)}</td>'
+              f'<td valign="middle" align="right" width="150" style="width:150px;padding:18px 20px 18px 0;">{pill("https://careers.atlasventure.com/jobs", "View Careers")}</td>'
               f'</tr></table>')
-    rows += [row(hiring), spacer(22), divider(), spacer(22)]
+    rows += [row(hiring), spacer(20)]
     # S2S
     s2s = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
            f'<td align="center" style="padding:30px 30px 32px 30px;">'
@@ -403,7 +426,7 @@ def perspectives():
 def footer():
     return (f'<tr><td bgcolor="#FFFFFF" align="center" style="background-color:#FFFFFF;padding:10px {PAD}px 40px {PAD}px;border-top:1px solid {LINE};">'
             f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:26px;"><tr><td>{linked_img("https://atlasventure.com/", local("atlas-mark.png"), 49, 46, "Atlas Venture")}</td></tr></table>'
-            + p(a("https://atlasventure.com/", "WWW.ATLASVENTURE.COM", INK, weight="bold"), size=12, align="center", weight="bold", extra="letter-spacing:2px;padding-top:14px;")
+            + p(a("https://atlasventure.com/", "ATLASVENTURE.COM", INK, weight="bold"), size=12, align="center", weight="bold", extra="letter-spacing:2px;padding-top:14px;")
             + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:12px;"><tr><td>{linked_img("https://www.linkedin.com/company/atlas-venture/", local("linkedin.png"), 27, 27, "LinkedIn")}</td></tr></table>'
             + '</td></tr>')
 
