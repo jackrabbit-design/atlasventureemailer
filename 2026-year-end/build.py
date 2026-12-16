@@ -128,13 +128,15 @@ def logo_cell(href, src, alt, w=150, h=100):
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
-def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True):
+def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None):
     """Logos in one rounded white box. lines=True: split by thin lines and a short last row spreads
     across the full width (2025 Figma grid). lines=False: no lines, short last row centred."""
     w = w or INNER
     rows = []
-    for r, i in enumerate(range(0, len(items), cols)):
-        chunk = items[i:i + cols]
+    pattern = pattern or [cols] * -(-len(items) // cols)  # logos per row, e.g. [3, 3, 2, 2]
+    starts = [sum(pattern[:k]) for k in range(len(pattern))]
+    for r, (i, n_row) in enumerate(zip(starts, pattern)):
+        chunk = items[i:i + n_row]
         cw = (w // len(chunk)) if lines else ((w - 2) // cols)
         tds = []
         for j, (k, n, h) in enumerate(chunk):
@@ -268,12 +270,12 @@ PERSP = [
      "From the Trenches post by Aimee Raleigh, Principal, Atlas Venture", "Read Post", None),
     ("The Fruits of AI Drug Abundance: Indigestion in the Near Term", "https://lifescivc.com/2026/10/the-fruits-of-ai-drug-abundance-indigestion-in-the-near-term/",
      "LifeSciVC Post by Bruce Booth", "Read Post", None),
-    ("Year One as CEO: What Leadership Actually Feels Like", "https://lifescivc.com/2026/04/year-one-as-ceo-what-leadership-actually-feels-like/",
+    ("Year One as CEO: What Leadership Actually Feels&nbsp;Like", "https://lifescivc.com/2026/04/year-one-as-ceo-what-leadership-actually-feels-like/",
      "From the Trenches post by Abbas Kazimi, CEO, Nimbus Therapeutics", "Read Post", None),
     ("Patient-First, America-First: The Case For Global Collaboration", "https://lifescivc.com/2026/06/patient-first-america-first-the-case-for-global-collaboration/",
      "LifeSciVC Post by Bruce Booth", "Read Post", None),
     ("Make US INDs Great Again", "https://lifescivc.com/2026/08/make-us-inds-great-again/",
-     "From the Trenches post by Alex Harding, EIR and CEO, Stealth NewCo", "Read Post", None),
+     "From the Trenches post by Alex Harding,<br>EIR and CEO, Stealth NewCo", "Read Post", None),
 ]
 
 # ---------- sections ----------
@@ -352,12 +354,12 @@ def clinical():
         rows.append(row(blk))
         rows.append(spacer(14))
     rows.append(spacer(16))
-    def white_logo_grid(items, cols=3):
-        return logo_box(items, cols, lines=False)
+    def white_logo_grid(items, cols=3, pattern=None):
+        return logo_box(items, cols, lines=False, pattern=pattern)
     rows += [row(p("CLINICAL DATA", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
              white_logo_grid(CLIN_DATA), spacer(30),
              row(p("CLINICAL STUDY STARTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
-             white_logo_grid(CLIN_STARTS)]
+             white_logo_grid(CLIN_STARTS, pattern=[3, 3, 2, 2])]
     return card(rows, bg=NAVY2)
 
 def financings():
