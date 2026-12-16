@@ -39,8 +39,8 @@ def logo(key, size="300"):
     }
     if key == "calixis":
         return "https://calixisbio.com/assets/img/logo-main.png"
-    if key == "ursa":  # URSA (pending): Kristen to upload; swap to SITE once live
-        return temp("ursa-medicines-logo.png")
+    if key == "ursa":  # URSA (pending Jan 7 stealth exit): bare wordmark on atlasventure.com
+        return SITE + "UrsaLogo-Blue.png"
     p = L[key]
     ext = ".jpg" if ("web" in p and "resized" not in p) else ".png"
     if size == "full":
@@ -124,6 +124,10 @@ def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFF
 def logo_cell(href, src, alt, w=150, h=100):
     if "calixisbio.com" in src:  # bare wordmark, not an Atlas 3:2 tile: keep its own proportions
         lw = int(w * 0.62); lh = int(lw * 32 / 114); pad = (h - lh) // 2
+        return (f'<table width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
+                f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
+    if "UrsaLogo-Blue" in src:  # bare 2500x600 wordmark, not a 3:2 tile
+        lw = int(w * 0.73); lh = round(lw * 600 / 2500)
         return (f'<table width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
