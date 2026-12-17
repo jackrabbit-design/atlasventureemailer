@@ -132,7 +132,7 @@ def logo_cell(href, src, alt, w=150, h=100):
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
-def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None):
+def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None, lw=132, lh=88):
     """Logos in one rounded white box. lines=True: split by thin lines and a short last row spreads
     across the full width (2025 Figma grid). lines=False: no lines, short last row centred."""
     w = w or INNER
@@ -147,7 +147,7 @@ def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None):
             bl = f"border-left:1px solid {LINE};" if (j and lines) else ""
             tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
                        f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
-                       f'{logo_cell(h, logo(k), n, 132, 88)}</td></tr></table></td>')
+                       f'{logo_cell(h, logo(k), n, lw, lh)}</td></tr></table></td>')
         bt = f"border-top:1px solid {LINE};" if (r and lines) else ""
         inner_w = "100%" if lines else str(cw * len(chunk))
         rows.append(f'<tr><td align="center" style="{bt}"><table width="{inner_w}" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>{"".join(tds)}</tr></table></td></tr>')
@@ -195,10 +195,13 @@ TEAM = [
 EIRS = [
     ("Diana Brainard, MD", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/diana-brainard-md/", headshot("2026/05/Diana-Brainard-Headshot-web.jpg")),
     ("Caroline Breitbach, PhD", "EIR", "https://atlasventure.com/team/caroline-breitbach-phd/", headshot("2026/06/CB-Headshot-2023-web2.jpg")),
+    ("Becky Dabora", "EIR &amp; CDO, Stealth NewCo", "https://atlasventure.com/team/", None),  # placeholder photo + link
     ("Owen Hughes", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/owen-hughes/", headshot("2023/10/Atlas-Team-ProfilePic-Partners-Advisors-EIRsOH.jpg")),
+    ("Amol Kamboj, MD", "EIR &amp; CMO, Stealth NewCo", "https://atlasventure.com/team/amol-kamboj-md/", None),
     ("Ciaran Lawlor", "CEO, Stealth NewCo", "https://www.linkedin.com/in/ciaran-lawlor-919546b/", local("head-ciaran-lawlor.jpg")),
     ("Brenton Mar, MD, PhD", "EIR &amp; CMO, Stealth NewCo", "https://atlasventure.com/team/brenton-mar-md-phd/", headshot("2026/10/230503_BrentonMar_HiRes-web.jpg")),
     ("Tuyen Ong", "CEO, Judo Bio", "https://www.linkedin.com/in/tuyen-ong-6b5642b/", local("head-tuyen-ong.jpg")),
+    ("Lauren Pepper", "EIR &amp; VP, Head of Biologics<br>Stealth NewCo", "https://atlasventure.com/team/", None),  # link is a placeholder
     ("Scott Ribich, PhD", "EIR &amp; CSO, Stealth NewCo", "https://atlasventure.com/team/scott-ribich-phd/", headshot("2026/03/Scott-Ribich-Headshot-2-wht.jpg")),
     ("Wenlin Shao, PhD", "EIR &amp; CDO, Stealth NewCo", "https://atlasventure.com/team/wenlin-shao-phd/", headshot("2026/10/Wenlin-Shao-Headshot-Web.jpg")),
     ("Vipin Suri, PhD, MBA", "EIR", "https://atlasventure.com/team/vipin-suri-phd-mba/", headshot("2026/11/VSuri_pic_wbg.jpg")),
@@ -252,9 +255,9 @@ PRIVATE = [
     ("ursa", "Ursa Medicines", "https://atlasventure.com/"),  # URSA (pending Jan 7 stealth exit): delete this line to remove. Link is a placeholder.
 ]
 BD = [
-    ("antares", "Antares", "Novartis", "New collaboration",
+    ("antares", "Antares", "entered a new collaboration with&nbsp;<b>Novartis</b>",
      "https://antaresrx.com/antares-therapeutics-enters-agreement-with-novartis-to-discover-develop-and-commercialize-first-in-class-cancer-therapies/"),
-    ("kymera", "Kymera", "Gilead", "Exercised",
+    ("kymera", "Kymera", "<b>Gilead</b> exercised option to exclusively license KT&#8209;200",
      "https://investors.kymeratx.com/news-releases/news-release-details/kymera-therapeutics-announces-gilead-sciences-option-exercise/"),
 ]
 MEDS = [
@@ -316,6 +319,7 @@ def announcements():
     return card(rows)
 
 HEAD_SLUG = {"Nicholas Hoppe": "nick-hoppe"}  # file names on atlasventure.com
+TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper"}  # on GitHub until Kristen uploads to 2026/12
 
 def person_cell(name, title, href, src, w=192):
     # Headshots are pre-cropped 2x files with the rounded frame built in (head-<slug>.jpg on atlasventure.com).
@@ -323,7 +327,7 @@ def person_cell(name, title, href, src, w=192):
     base = name.split(',')[0]
     slug = HEAD_SLUG.get(base) or re.sub(r'[^a-z]+', '-', base.lower()).strip('-')
     pic = (f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
-           f'{linked_img(href, local(f"head-{slug}.jpg"), 182, 220, name)}</td></tr></table>')
+           f'{linked_img(href, (temp if slug in TEMP_HEADS else local)(f"head-{slug}.jpg"), 182, 220, name)}</td></tr></table>')
     return (pic
             + '<div style="height:12px;line-height:12px;font-size:1px;">&nbsp;</div>'
             + p(a(href, name, INK), size=16, lh=21, align="center", extra="white-space:nowrap;")
@@ -334,12 +338,12 @@ def new_faces():
             row(sub_head("Meet Our Newest Team Members")), spacer(16)]
     rows.append(grid([person_cell(*t) for t in TEAM], 2, 192, gap=24, bordered=False, pad="0"))
     rows += [spacer(34), row(sub_head("Meet Our Newest EIRs and CEOs")), spacer(16)]
-    # 3 rows of three, then the last four in pairs with wider cells so long names/titles stay on one line
-    rows.append(grid([person_cell(*t) for t in EIRS[:9]], 3, 192, gap=12, bordered=False, pad="0", vgap=24))
+    # 4 rows of three, then the last four in pairs with wider cells so long names/titles stay on one line
+    rows.append(grid([person_cell(*t) for t in EIRS[:12]], 3, 192, gap=12, bordered=False, pad="0", vgap=24))
     rows.append(spacer(24))
-    rows.append(grid([person_cell(*t) for t in EIRS[9:11]], 2, 260, gap=24, bordered=False, pad="0"))
+    rows.append(grid([person_cell(*t) for t in EIRS[12:14]], 2, 260, gap=24, bordered=False, pad="0"))
     rows.append(spacer(24))
-    rows.append(grid([person_cell(*t) for t in EIRS[11:]], 2, 260, gap=24, bordered=False, pad="0"))
+    rows.append(grid([person_cell(*t) for t in EIRS[14:]], 2, 260, gap=24, bordered=False, pad="0"))
     return card(rows)
 
 def clinical():
@@ -352,14 +356,14 @@ def clinical():
         blk = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" '
                f'style="background-color:#FFFFFF;border-radius:14px;"><tr>'
                f'<td width="210" valign="middle" align="center" style="width:210px;padding:14px 6px 14px 12px;">{linked_img(href, logo(key, "full"), 195, 130, name)}</td>'
-               f'<td valign="middle" align="center" style="padding:20px 28px 20px 8px;">'
-               + p(text, size=15, lh=22, color=INK, align="center")
+               f'<td valign="middle" align="left" style="padding:20px 28px 20px 12px;">'
+               + p(text, size=15, lh=22, color=INK)
                + '</td></tr></table>')
         rows.append(row(blk))
         rows.append(spacer(14))
     rows.append(spacer(16))
     def white_logo_grid(items, cols=3, pattern=None):
-        return logo_box(items, cols, lines=False, pattern=pattern)
+        return logo_box(items, cols, lines=False, pattern=pattern, lw=159, lh=106)  # 20% larger than the financing grids
     rows += [row(p("CLINICAL DATA", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
              white_logo_grid(CLIN_DATA), spacer(30),
              row(p("CLINICAL STUDY STARTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
@@ -372,14 +376,12 @@ def financings():
     rows = [row(section_title("Financings", "&amp; BD", cyan_first=True)), spacer(8),
             row(p("Powering therapeutic programs with new capital and strategic collaborations", size=15, color=GREY)), spacer(28),
             row(big_stat("8", "Public companies raised<br><b>&gt;$4.4B new capital</b>")), spacer(16), lg(PUBLIC), spacer(34),
-            row(big_stat("21", "Private companies raised<br><b>&gt;$1.1B</b>, including")), spacer(16), lg(PRIVATE), spacer(34),
+            row(big_stat("21", "Private companies raised<br><b>&gt;$1.1B</b> including")), spacer(16), lg(PRIVATE), spacer(34),
             row(big_stat("2", "BD<br><b>updates</b>")), spacer(16)]
     cells = []
-    for key, name, partner, note, href in BD:
+    for key, name, text, href in BD:
         cells.append(linked_img(href, logo(key, "full"), 180, 120, name)
-                     + p("with", size=12, color=GREY, align="center")
-                     + p(a(href, partner, INK, weight="bold"), size=22, lh=30, weight="bold", align="center", extra="padding-top:2px;")
-                     + p(f"<i>{note}</i>", size=13, color=GREY, align="center", extra="padding:6px 0 10px 0;"))
+                     + p(a(href, text, INK), size=16, lh=23, align="center", extra="padding:4px 6px 12px 6px;"))
     rows.append(grid(cells, 2, 270, gap=16, pad="10px 10px"))
     return card(rows)
 
@@ -407,12 +409,12 @@ def community():
     rows += [row(hiring), spacer(20)]
     # S2S
     s2s = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-radius:14px;"><tr>'
-           f'<td align="center" style="padding:30px 30px 32px 30px;">'
+           f'<td align="center" style="padding:36px 30px 38px 30px;">'
            f'<table cellpadding="0" cellspacing="0" border="0" align="center"><tr><td>{linked_img("https://www.science2startup.com/", local("S2S-Logo_Primary_FullColor_RGB.png"), 228, None, "Science2Startup")}</td></tr></table>'
-           + p("Mark your calendar for May 4, 2027", size=14, color=CYAN, weight="bold", align="center", extra="padding-top:18px;")
-           + p(a("https://www.science2startup.com/", "Science2Startup registration will open in the spring", INK, weight="bold"), size=19, lh=26, weight="bold", align="center", extra="padding-top:4px;")
-           + p("Email " + a("mailto:info@science2startup.com", "info@science2startup.com", INK, underline=True) + " to request an invitation", size=14, color=GREY, align="center", extra="padding-top:8px;")
-           + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:18px;"><tr><td>{pill("https://www.science2startup.com/", "Learn More")}</td></tr></table>'
+           + p("Mark your calendar for May 4, 2027", size=14, color=CYAN, weight="bold", align="center", lh=20, extra="padding-top:24px;")
+           + p(a("https://www.science2startup.com/", "Science2Startup registration will open in the spring", INK, weight="bold"), size=19, lh=28, weight="bold", align="center", extra="padding-top:12px;")
+           + p("Email " + a("mailto:info@science2startup.com", "info@science2startup.com", INK, underline=True) + " to request an invitation", size=14, lh=21, color=GREY, align="center", extra="padding-top:14px;")
+           + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:28px;"><tr><td>{pill("https://www.science2startup.com/", "Learn More")}</td></tr></table>'
            + '</td></tr></table>')
     rows.append(row(s2s))
     return card(rows)
@@ -432,8 +434,8 @@ def perspectives():
 def footer():
     return (f'<tr><td bgcolor="#FFFFFF" align="center" style="background-color:#FFFFFF;padding:10px {PAD}px 40px {PAD}px;border-top:1px solid {LINE};">'
             f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:26px;"><tr><td>{linked_img("https://atlasventure.com/", local("atlas-mark.png"), 49, 46, "Atlas Venture")}</td></tr></table>'
-            + p(a("https://atlasventure.com/", "ATLASVENTURE.COM", INK, weight="bold"), size=12, align="center", weight="bold", extra="letter-spacing:2px;padding-top:14px;")
-            + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:12px;"><tr><td>{linked_img("https://www.linkedin.com/company/atlas-venture/", local("linkedin.png"), 27, 27, "LinkedIn")}</td></tr></table>'
+            + p(a("https://atlasventure.com/", "ATLASVENTURE.COM", INK, weight="bold"), size=12, align="center", weight="bold", extra="letter-spacing:2px;padding-top:24px;")
+            + f'<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin-top:18px;"><tr><td>{linked_img("https://www.linkedin.com/company/atlas-venture/", local("linkedin.png"), 27, 27, "LinkedIn")}</td></tr></table>'
             + '</td></tr>')
 
 def build():
