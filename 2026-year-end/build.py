@@ -255,7 +255,7 @@ PRIVATE = [
     ("ursa", "Ursa Medicines", "https://atlasventure.com/"),  # URSA (pending Jan 7 stealth exit): delete this line to remove. Link is a placeholder.
 ]
 BD = [
-    ("antares", "Antares", "entered a new collaboration with&nbsp;<b>Novartis</b>",
+    ("antares", "Antares", "entered a new collaboration<br>with <b>Novartis</b>",
      "https://antaresrx.com/antares-therapeutics-enters-agreement-with-novartis-to-discover-develop-and-commercialize-first-in-class-cancer-therapies/"),
     ("kymera", "Kymera", "<b>Gilead</b> exercised option to exclusively license KT&#8209;200",
      "https://investors.kymeratx.com/news-releases/news-release-details/kymera-therapeutics-announces-gilead-sciences-option-exercise/"),
