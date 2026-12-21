@@ -314,7 +314,7 @@ def announcements():
     return card(rows)
 
 HEAD_SLUG = {"Nicholas Hoppe": "nick-hoppe"}  # file names on atlasventure.com
-TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper", "tuyen-ong", "owen-hughes"}  # on GitHub until Kristen uploads to 2026/12
+TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper", "tuyen-ong", "owen-hughes", "ciaran-lawlor"}  # on GitHub until Kristen uploads to 2026/12
 
 def person_cell(name, title, href, src, w=192):
     # Headshots are pre-cropped 2x files with the rounded frame built in (head-<slug>.jpg on atlasventure.com).
