@@ -37,6 +37,8 @@ def logo(key, size="300"):
         "triana": "2023/08/TRIANA_ID_BIO", "triveni": "2023/10/Triveni-Bio-1", "vima": "2025/05/Vima-logo-web",
         "matchpoint": "2023/08/Matchpoint", "ursa": None, "antares": "2025/06/Antares-logo-web",
     }
+    if key == "rectify":  # placeholder until we have the logo link
+        return temp("rectify-placeholder.png")
     if key == "calixis":
         return "https://calixisbio.com/assets/img/logo-main.png"
     if key == "ursa":  # URSA (pending Jan 7 stealth exit): bare wordmark on atlasventure.com
@@ -195,13 +197,13 @@ TEAM = [
 EIRS = [
     ("Diana Brainard, MD", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/diana-brainard-md/", headshot("2026/05/Diana-Brainard-Headshot-web.jpg")),
     ("Caroline Breitbach, PhD", "EIR", "https://atlasventure.com/team/caroline-breitbach-phd/", headshot("2026/06/CB-Headshot-2023-web2.jpg")),
-    ("Becky Dabora", "EIR &amp; CDO, Stealth NewCo", "https://atlasventure.com/team/", None),  # placeholder photo + link
+    ("Becky Dabora", "EIR &amp; CDO, Stealth NewCo", "https://www.linkedin.com/in/rebecca-dabora-12302813/", None),
     ("Owen Hughes", "EIR &amp; CEO, Stealth NewCo", "https://atlasventure.com/team/owen-hughes/", headshot("2023/10/Atlas-Team-ProfilePic-Partners-Advisors-EIRsOH.jpg")),
     ("Amol Kamboj, MD", "EIR &amp; CMO, Stealth NewCo", "https://atlasventure.com/team/amol-kamboj-md/", None),
     ("Ciaran Lawlor", "CEO, Stealth NewCo", "https://www.linkedin.com/in/ciaran-lawlor-919546b/", local("head-ciaran-lawlor.jpg")),
     ("Brenton Mar, MD, PhD", "EIR &amp; CMO, Stealth NewCo", "https://atlasventure.com/team/brenton-mar-md-phd/", headshot("2026/10/230503_BrentonMar_HiRes-web.jpg")),
     ("Tuyen Ong", "CEO, Judo Bio", "https://www.linkedin.com/in/tuyen-ong-6b5642b/", local("head-tuyen-ong.jpg")),
-    ("Lauren Pepper", "EIR &amp; VP, Head of Biologics<br>Stealth NewCo", "https://atlasventure.com/team/", None),  # link is a placeholder
+    ("Lauren Pepper", "EIR &amp; VP, Head of Biologics<br>Stealth NewCo", "https://www.linkedin.com/in/laurenpepper/", None),
     ("Scott Ribich, PhD", "EIR &amp; CSO, Stealth NewCo", "https://atlasventure.com/team/scott-ribich-phd/", headshot("2026/03/Scott-Ribich-Headshot-2-wht.jpg")),
     ("Wenlin Shao, PhD", "EIR &amp; CDO, Stealth NewCo", "https://atlasventure.com/team/wenlin-shao-phd/", headshot("2026/10/Wenlin-Shao-Headshot-Web.jpg")),
     ("Vipin Suri, PhD, MBA", "EIR", "https://atlasventure.com/team/vipin-suri-phd-mba/", headshot("2026/11/VSuri_pic_wbg.jpg")),
@@ -215,16 +217,17 @@ REG = [
     ("disc", "Disc Medicine", "https://www.discmedicine.com/pipeline",
      "Positive pivotal results for bitopertin in EPP and new Phase&nbsp;2 data in polycythemia vera and myelofibrosis-associated anemia underscore clinical progress across a broad hematology&nbsp;pipeline"),
     ("dyne", "Dyne Therapeutics", "https://www.dyne-tx.com/pipeline/",
-     "Advancing toward a potential DMD approval, with DM1 in registrational studies and an FSHD program expanding its reach across genetic muscle diseases"),
+     "Advancing toward a DMD PDUFA date in January&nbsp;2027, with DM1 in registrational studies and an FSHD program expanding its reach across genetic muscle diseases"),
 ]
 CLIN_DATA = [
     ("aavantgarde", "AAVantgarde", "https://www.aavantgarde.com/en/clinical-trials/"),
     ("caldera", "Caldera", "https://calderatx.com/#cld"),
-    ("diagonal", "Diagonal", "https://diagonaltx.com/"),
+    ("diagonal", "Diagonal", "https://diagonaltx.com/pipeline/"),
     ("ethyreal", "Ethyreal", "https://www.ethyrealbio.com/our-program/"),
     ("kailera", "Kailera", "https://www.kailera.com/clinical-trials/"),
     ("kymera", "Kymera", "https://www.kymeratx.com/science-innovation/pipeline/"),
     ("lifordi", "Lifordi", "https://www.lifordi.com/clinical-trials/"),
+    ("obsidian", "Obsidian", "https://obsidiantx.com/our-science/#pipeline"),
     ("q32", "Q32 Bio", "https://www.q32bio.com/our-pipeline/"),
     ("remix", "Remix", "https://www.remixtx.com/science/#pipeline"),
 ]
@@ -234,7 +237,7 @@ CLIN_STARTS = [
     ("k36", "K36", "https://www.k36tx.com/our-clinical-trials"),
     ("kinaset", "Kinaset", "https://www.kinasettherapeutics.com/pipeline"),
     ("korro", "Korro", "https://korrobio.com/pipeline/"),
-    ("obsidian", "Obsidian", "https://obsidiantx.com/our-science/#pipeline"),
+    ("rectify", "Rectify", "https://atlasventure.com/portfolio/"),  # RECTIFY: logo + link are placeholders
     ("trace", "Trace", "https://www.traceneuro.com/clinical-trials/"),
     ("triana", "TRIANA", "https://trianabio.com/pipeline/"),
     ("triveni", "Triveni", "https://triveni.bio/pipeline/"),
@@ -297,7 +300,7 @@ def header():
             + '</td></tr>')
 
 def announcements():
-    # 2-3-1: Day One + Kailera, then Obsidian / Remix / Caldera, then Kymera full width
+    # 1-2-3: Kymera full width, then Day One + Kailera, then Obsidian / Remix / Caldera
     def tile(key, name, text, href):
         return (linked_img(href, logo(key, "full"), 168, 112, name)
                 + f'<div style="height:6px;line-height:6px;font-size:1px;">&nbsp;</div>'
@@ -305,21 +308,20 @@ def announcements():
                 + f'<div style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>')
     cells = [tile(*t) for t in ANN]
     rows = [row(section_title("Portfolio", "Highlights")), spacer(26)]
-    rows.append(grid(cells[:2], 2, 272, gap=12, pad="12px 10px"))
-    rows.append(spacer(12))
-    rows.append(grid(cells[2:], 3, 170, gap=12, pad="12px 10px"))
-    rows.append(spacer(12))
     ktext, khref = KYMERA_ANN
     wide = (f'<table width="100%" cellpadding="0" cellspacing="0" border="0" '
             f'style="border:1px solid {LINE};border-radius:12px;"><tr>'
-            f'<td width="200" valign="middle" align="center" style="width:200px;padding:12px 6px 12px 16px;">{linked_img(khref, logo("kymera", "full"), 168, 112, "Kymera Therapeutics")}</td>'
+            f'<td width="236" valign="middle" align="center" style="width:236px;padding:8px 0 8px 12px;">{linked_img(khref, logo("kymera", "full"), 228, 152, "Kymera Therapeutics")}</td>'
             f'<td valign="middle" style="padding:16px 26px 16px 10px;">{p(a(khref, ktext, INK, weight="bold"), size=16, lh=23, weight="bold")}</td>'
             f'</tr></table>')
-    rows.append(row(wide))
+    rows += [row(wide), spacer(12)]
+    rows.append(grid(cells[:2], 2, 272, gap=12, pad="12px 10px"))
+    rows.append(spacer(12))
+    rows.append(grid(cells[2:], 3, 170, gap=12, pad="12px 10px"))
     return card(rows)
 
 HEAD_SLUG = {"Nicholas Hoppe": "nick-hoppe"}  # file names on atlasventure.com
-TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper"}  # on GitHub until Kristen uploads to 2026/12
+TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper", "tuyen-ong"}  # on GitHub until Kristen uploads to 2026/12
 
 def person_cell(name, title, href, src, w=192):
     # Headshots are pre-cropped 2x files with the rounded frame built in (head-<slug>.jpg on atlasventure.com).
@@ -365,7 +367,7 @@ def clinical():
     def white_logo_grid(items, cols=3, pattern=None):
         return logo_box(items, cols, lines=False, pattern=pattern, lw=159, lh=106)  # 20% larger than the financing grids
     rows += [row(p("CLINICAL DATA", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
-             white_logo_grid(CLIN_DATA), spacer(30),
+             white_logo_grid(CLIN_DATA, pattern=[3, 3, 2, 2]), spacer(30),
              row(p("CLINICAL STUDY STARTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")), spacer(12),
              white_logo_grid(CLIN_STARTS, pattern=[3, 3, 2, 2])]
     return card(rows, bg=NAVY2)
