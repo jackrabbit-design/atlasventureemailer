@@ -35,14 +35,12 @@ def logo(key, size="300"):
         "affinia": "2023/08/AffiniaTM", "diagonal": "2024/04/Untitled-design-11-1", "k36": "2023/08/K36",
         "kinaset": "2023/08/Kinaset", "korro": "2023/08/Korro", "trace": "2024/11/trace_logo_primary_rgb_darkblue_web",
         "triana": "2023/08/TRIANA_ID_BIO", "triveni": "2023/10/Triveni-Bio-1", "vima": "2025/05/Vima-logo-web",
-        "matchpoint": "2023/08/Matchpoint", "ursa": None, "antares": "2025/06/Antares-logo-web",
+        "matchpoint": "2023/08/Matchpoint", "antares": "2025/06/Antares-logo-web",
     }
     if key == "rectify":  # placeholder until we have the logo link
         return temp("rectify-placeholder.png")
     if key == "calixis":
         return "https://calixisbio.com/assets/img/logo-main.png"
-    if key == "ursa":  # URSA (pending Jan 7 stealth exit): bare wordmark on atlasventure.com
-        return SITE + "UrsaLogo-Blue.png"
     p = L[key]
     ext = ".jpg" if ("web" in p and "resized" not in p) else ".png"
     if size == "full":
@@ -126,10 +124,6 @@ def grid(cells, cols, cell_w, gap=12, center_last=True, bordered=True, bg="#FFFF
 def logo_cell(href, src, alt, w=150, h=100):
     if "calixisbio.com" in src:  # bare wordmark, not an Atlas 3:2 tile: keep its own proportions
         lw = int(w * 0.62); lh = int(lw * 32 / 114); pad = (h - lh) // 2
-        return (f'<table width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
-                f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
-    if "UrsaLogo-Blue" in src:  # bare 2500x600 wordmark, not a 3:2 tile
-        lw = int(w * 0.73); lh = round(lw * 600 / 2500)
         return (f'<table width="{w}" cellpadding="0" cellspacing="0" border="0"><tr>'
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
@@ -255,7 +249,6 @@ PRIVATE = [
     ("diagonal", "Diagonal", "https://diagonaltx.com/"), ("ethyreal", "Ethyreal", "https://www.ethyrealbio.com/"),
     ("kinaset", "Kinaset", "https://www.kinasettherapeutics.com/"), ("matchpoint", "Matchpoint", "https://matchpointtx.com/"),
     ("triveni", "Triveni", "https://triveni.bio/"),
-    ("ursa", "Ursa Medicines", "https://atlasventure.com/"),  # URSA (pending Jan 7 stealth exit): delete this line to remove. Link is a placeholder.
 ]
 BD = [
     ("antares", "Antares", "entered a new collaboration<br>with <b>Novartis</b>",
@@ -321,7 +314,7 @@ def announcements():
     return card(rows)
 
 HEAD_SLUG = {"Nicholas Hoppe": "nick-hoppe"}  # file names on atlasventure.com
-TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper", "tuyen-ong"}  # on GitHub until Kristen uploads to 2026/12
+TEMP_HEADS = {"amol-kamboj", "becky-dabora", "lauren-pepper", "tuyen-ong", "owen-hughes"}  # on GitHub until Kristen uploads to 2026/12
 
 def person_cell(name, title, href, src, w=192):
     # Headshots are pre-cropped 2x files with the rounded frame built in (head-<slug>.jpg on atlasventure.com).
