@@ -128,6 +128,8 @@ def logo_cell(href, src, alt, w=150, h=100):
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
+BIG_CLIN = {"kymera", "obsidian"}  # thin wordmarks: shown 20% larger in the clinical grids
+
 def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None, lw=132, lh=88):
     """Logos in one rounded white box. lines=True: split by thin lines and a short last row spreads
     across the full width (2025 Figma grid). lines=False: no lines, short last row centred."""
@@ -143,7 +145,7 @@ def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None, lw=1
             bl = f"border-left:1px solid {LINE};" if (j and lines) else ""
             tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
                        f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
-                       f'{logo_cell(h, logo(k), n, lw, lh)}</td></tr></table></td>')
+                       f'{logo_cell(h, logo(k), n, *((lw * 6 // 5, lh * 6 // 5) if (not lines and k in BIG_CLIN) else (lw, lh)))}</td></tr></table></td>')
         bt = f"border-top:1px solid {LINE};" if (r and lines) else ""
         inner_w = "100%" if lines else str(cw * len(chunk))
         rows.append(f'<tr><td align="center" style="{bt}"><table width="{inner_w}" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>{"".join(tds)}</tr></table></td></tr>')
@@ -176,7 +178,7 @@ ANN = [  # Portfolio Announcements (Kymera handled separately as the wide tile)
      "https://ir.obsidiantx.com/news-releases/news-release-details/obsidian-therapeutics-completes-closing-transaction-galera"),
     ("remix", "Remix Therapeutics", "Nasdaq debut &amp; $100M financing (RMTX)",
      "https://www.remixtx.com/remix-therapeutics-completes-closing-of-merger-with-passage-bio-and-previously-announced-100-million-private-placement/"),
-    ("caldera", "Caldera Therapeutics", "$278M financing + Planned Nasdaq debut",
+    ("caldera", "Caldera Therapeutics", "$278M financing &amp; planned Nasdaq debut",
      "https://calderatx.com/wp-content/uploads/2026/07/press-release-07292026-synlogic-and-caldera-therapeutics-announce-merger-agreement-and-concurrent-private-placement.pdf"),
 ]
 KYMERA_ANN = ("Kymera&rsquo;s KT-621 STAT6 data drives the largest primary overnight biotech financing of all time, raising &gt;$2B",
@@ -343,7 +345,7 @@ def new_faces():
 
 def clinical():
     rows = [row(section_title("Clinical", "Updates", on_dark=True)), spacer(22),
-            row(big_stat("21", "Companies with clinical data readouts<br>and study initiations", on_dark=True)), spacer(28)]
+            row(big_stat("22", "Companies with clinical data readouts<br>and study initiations", on_dark=True)), spacer(28)]
     # Registrational readouts: most prominent
     rows.append(row(p("REGISTRATIONAL READOUTS", size=13, weight="bold", color=CYAN, extra="letter-spacing:1.5px;")))
     rows.append(spacer(12))
