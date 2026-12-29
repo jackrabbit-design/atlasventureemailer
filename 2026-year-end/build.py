@@ -297,7 +297,8 @@ def header():
 def announcements():
     # 1-2-3: Kymera full width, then Day One + Kailera, then Obsidian / Remix / Caldera
     def tile(key, name, text, href):
-        return (linked_img(href, logo(key, "full"), 168, 112, name)
+        src = temp("obsidian-v2.png") if key == "obsidian" else logo(key, "full")  # logo enlarged 20% inside its tile
+        return (linked_img(href, src, 168, 112, name)
                 + f'<div style="height:6px;line-height:6px;font-size:1px;">&nbsp;</div>'
                 + p(a(href, text, INK, weight="bold"), size=14, lh=19, align="center", weight="bold")
                 + f'<div style="height:8px;line-height:8px;font-size:1px;">&nbsp;</div>')
