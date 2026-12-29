@@ -128,7 +128,7 @@ def logo_cell(href, src, alt, w=150, h=100):
                 f'<td height="{h}" align="center" valign="middle" style="height:{h}px;">{linked_img(href, src, lw, lh, alt)}</td></tr></table>')
     return linked_img(href, src, w, h, alt)
 
-BIG_CLIN = {"kymera", "obsidian"}  # thin wordmarks: shown 20% larger in the clinical grids
+BIG_CLIN = {"kymera": 1.2, "obsidian": 1.32}  # thin wordmarks: shown larger in the clinical grids
 
 def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None, lw=132, lh=88):
     """Logos in one rounded white box. lines=True: split by thin lines and a short last row spreads
@@ -145,7 +145,7 @@ def logo_box(items, cols=4, w=None, bg="#FFFFFF", lines=True, pattern=None, lw=1
             bl = f"border-left:1px solid {LINE};" if (j and lines) else ""
             tds.append(f'<td width="{cw}" align="center" valign="middle" style="width:{cw}px;{bl}padding:8px 0;">'
                        f'<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr><td>'
-                       f'{logo_cell(h, logo(k), n, *((lw * 6 // 5, lh * 6 // 5) if (not lines and k in BIG_CLIN) else (lw, lh)))}</td></tr></table></td>')
+                       f'{logo_cell(h, logo(k), n, *((round(lw * BIG_CLIN[k]), round(lh * BIG_CLIN[k])) if (not lines and k in BIG_CLIN) else (lw, lh)))}</td></tr></table></td>')
         bt = f"border-top:1px solid {LINE};" if (r and lines) else ""
         inner_w = "100%" if lines else str(cw * len(chunk))
         rows.append(f'<tr><td align="center" style="{bt}"><table width="{inner_w}" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>{"".join(tds)}</tr></table></td></tr>')
